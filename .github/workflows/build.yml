@@ -22,11 +22,16 @@ jobs:
               "package/Gallery/photos/$(basename "${f%.*}").jpg"
           done
 
-      - name: Build binary with Miyoo Mini toolchain
+      # The toolchain image is not published to any registry, so build it from source.
+      - name: Build Miyoo Mini toolchain image
         run: |
-          docker run --rm -v "$PWD":/root/workspace \
-            ghcr.io/shauninman/union-miyoomini-toolchain:latest \
-            /bin/bash -c "cd /root/workspace && make CC=arm-linux-gnueabihf-gcc"
+          git clone --depth 1 https://github.com/shauninman/union-miyoomini-toolchain.git /tmp/toolchain
+          docker build -t miyoomini-toolchain /tmp/toolchain
+
+      - name: Compile gallery
+        run: |
+          docker run --rm -v "$PWD":/root/workspace miyoomini-toolchain \
+            /bin/bash -c "source /root/setup-env.sh && cd /root/workspace && make CC=\${CROSS_COMPILE}gcc"
           cp gallery package/Gallery/gallery
           chmod +x package/Gallery/gallery package/Gallery/launch.sh
 
