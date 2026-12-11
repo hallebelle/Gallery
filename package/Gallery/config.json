@@ -1,0 +1,6 @@
+{
+  "label": "Gallery",
+  "icon": "",
+  "launch": "launch.sh",
+  "description": "Simple image gallery"
+}
