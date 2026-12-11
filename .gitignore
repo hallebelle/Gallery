@@ -1,4 +1,3 @@
 gallery
 *.zip
-package/Gallery/photos/
-package/Gallery/gallery
+dist/
