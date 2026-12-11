@@ -15,11 +15,11 @@ jobs:
       - name: Resize photos to fit 640x480
         run: |
           sudo apt-get update && sudo apt-get install -y imagemagick
-          mkdir -p package/Gallery/photos
+          mkdir -p dist/Media/Photos
           shopt -s nullglob nocaseglob
           for f in photos/*.jpg photos/*.jpeg photos/*.png; do
             convert "$f" -auto-orient -resize 640x480 -quality 88 \
-              "package/Gallery/photos/$(basename "${f%.*}").jpg"
+              "dist/Media/Photos/$(basename "${f%.*}").jpg"
           done
 
       # The toolchain image is not published to any registry, so build it from source.
@@ -32,11 +32,13 @@ jobs:
         run: |
           docker run --rm -v "$PWD":/root/workspace miyoomini-toolchain \
             /bin/bash -c "source /root/setup-env.sh && cd /root/workspace && make CC=\${CROSS_COMPILE}gcc"
-          cp gallery package/Gallery/gallery
-          chmod +x package/Gallery/gallery package/Gallery/launch.sh
+          mkdir -p dist/App
+          cp -r package/Gallery dist/App/Gallery
+          cp gallery dist/App/Gallery/gallery
+          chmod +x dist/App/Gallery/gallery dist/App/Gallery/launch.sh
 
       - name: Zip
-        run: cd package && zip -r ../MiyooGallery.zip Gallery
+        run: cd dist && zip -r ../MiyooGallery.zip App Media
 
       - uses: actions/upload-artifact@v4
         with:
